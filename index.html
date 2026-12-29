@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Calculadora reforma tributaria</title>
+<meta name="claude:search" content="Calculadora de la reforma tributaria de Colombia, Ley 2646 de 2026. La persona elige su perfil (empleado, obra o labor, prestación de servicios, independiente, salario con otros ingresos o pensionado), escribe sus ingresos y deducciones, y ve cuánto pagaba con las reglas anteriores y cuánto pagará en 2027 en renta, salud y retención, con la diferencia. Fondo azul hielo, tinta oscura y rosado fuerte. Incluye formas legales de pagar menos. También: simulador de impuesto de renta, Ley de Rescate Económico.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f4fa);--panel:light-dark(#fff,#0d3242);--mid:light-dark(#3d5b68,#a5c4d1);--line:light-dark(#b3d3de,#24505f);--old:light-dark(#7fa9b8,#5e8b9c);--hot:#ff2e7e;--hott:light-dark(#c0084f,#ff86b2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:clamp(25px,3.6vw,34px)}h3{font-size:19px}
+p{margin:.5em 0;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(22px,4vw,52px) max(16px,calc((100vw - 1160px)/2))}
+.mid{color:var(--mid)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 0 9px 8px;text-align:right;border-top:1px solid var(--line);font-size:15px}
+th{font-weight:600;border-top:0;font-size:14px}th:first-child,td:first-child{text-align:left;padding-left:0}
+tr.t td{font-weight:600;border-top:2px solid var(--ink)}
+@media(max-width:480px){th,td{font-size:13px;padding-left:5px}.sec{overflow-x:auto}#anual td,#paso td,#tramos td,#mes td{font-size:12.5px;padding-left:4px}#paso td,#paso th{letter-spacing:-.02em}}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:grid;gap:20px clamp(24px,5vw,64px)}
+.big{font-size:clamp(46px,12vw,92px);display:block;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:.08em 0}
+.bar{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-top:14px}
+.bar i{grid-column:1/-1;height:38px;display:block;background:var(--old);transition:width .25s;min-width:2px}
+.bar.n i{background:var(--hot)}
+@media(min-width:900px){.top{grid-template-columns:1.1fr 1fr;align-items:end}.top h1{grid-column:1/-1}}
+</style>
+<header class="band top">
+ <h1>Lo que pagabas y lo que pagarás con la reforma</h1>
+ <div aria-live="polite"><span id="lead"></span><span class="big" id="big"></span><span id="sub" class="mid"></span></div>
+ <div>
+  <div class="bar"><span>Reglas anteriores</span><b class="num" id="vo"></b><i id="bo"></i></div>
+  <div class="bar n"><span>Con la Ley 2646</span><b class="num" id="vn"></b><i id="bn"></i></div>
+  <p class="mid" style="font-size:14px">Renta más aportes de salud y pensión, por todo 2027.</p>
+ </div>
+</header>
+
+<style>
+main{background:var(--panel)}
+.cols{display:grid;gap:36px clamp(28px,5vw,64px)}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+fieldset{border:0;padding:0;margin:0 0 26px}legend{font:500 21px "Space Grotesk",sans-serif;padding:0;margin-bottom:6px}
+.f{display:block;margin:14px 0}.f>span{display:block;font-weight:600;font-size:15px}.f small{display:block;color:var(--mid);font-size:13.5px;line-height:1.4}
+.f input[type=text],.f select{width:100%;height:48px;margin-top:5px;padding:0 12px;font:500 18px "Space Grotesk",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.c{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0}.c input{width:22px;height:22px;flex:none;accent-color:var(--hot)}
+.c small{display:block;color:var(--mid);font-size:13.5px;line-height:1.35}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:4px;background:none;color:var(--ink);cursor:pointer}
+.sec{margin-bottom:38px}.sec h2{margin-bottom:10px}
+@media(min-width:900px){.cols>div{position:sticky;top:20px}}.camb h3{margin-top:20px}
+.hot{color:var(--hott);font-weight:600}
+</style>
+<main class="band"><div class="cols">
+<form id="form" autocomplete="off">
+ <style>.rol{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.rol label{position:relative;display:flex;align-items:center;min-height:52px;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-weight:600;font-size:15px;line-height:1.25;cursor:pointer}
+.rol input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.rol label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.rol label:has(:focus-visible){outline:3px solid var(--hot);outline-offset:2px}
+.meses{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.meses .f{margin:8px 0}[hidden]{display:none!important}</style>
+ <fieldset><legend>Tu situación</legend><div class="rol" id="rol"></div><p class="mid" id="rolt" aria-live="polite" style="font-size:15px"></p></fieldset>
+ <p class="mid" id="ej">Las cifras iniciales son un ejemplo. Cámbialas por las tuyas.</p>
+ <fieldset data-r="empleado obra mixto"><legend>Tu empleo</legend>
+  <label class="f"><span>Salario mensual</span><input type="text" inputmode="numeric" id="salario"></label>
+  <label class="f"><span>Meses que trabajarás en 2027</span><select id="meses"></select></label>
+  <label class="f"><span>Primas extralegales y bonos del año</span><small>Suma de todo el año, sin la prima de ley.</small><input type="text" inputmode="numeric" id="extra"></label>
+  <label class="c"><input type="checkbox" id="prima"><span>Recibo prima de ley<small>Un salario al año, entre junio y diciembre</small></span></label>
+  <label class="c"><input type="checkbox" id="ces"><span>Recibo cesantías e intereses<small>Cuentan como ingreso, casi siempre exento</small></span></label>
+  <label class="c" data-r="empleado mixto"><input type="checkbox" id="integral"><span>Mi salario es integral<small>Sin primas ni cesantías; cotiza sobre el 70 %</small></span></label>
+ </fieldset>
+ <fieldset data-r="prestacion"><legend>Tu contrato</legend>
+  <label class="f"><span>Honorarios al mes</span><small>El valor del contrato antes de descuentos, sin IVA.</small><input type="text" inputmode="numeric" id="honp"></label>
+  <label class="f"><span>Meses con contrato en 2027</span><select id="mesc"></select></label>
+ </fieldset>
+ <fieldset data-r="independiente"><legend>Tus ingresos de cada mes</legend>
+  <p class="mid" style="font-size:14px">Lo que facturas, sin IVA. Deja en 0 los meses sin ingresos.</p>
+  <div class="meses" id="meses12"></div>
+  <button type="button" id="copia">Copiar enero a todo el año</button>
+  <label class="c" style="margin-top:10px"><input type="checkbox" id="negocio"><span>Vendo productos o tengo un negocio<small>El 25 % exento es solo para quien vive de su trabajo personal</small></span></label>
+ </fieldset>
+ <fieldset data-r="pensionado"><legend>Tu pensión</legend>
+  <label class="f"><span>Mesada mensual</span><small>Antes del descuento de salud.</small><input type="text" inputmode="numeric" id="pen"></label>
+  <label class="f"><span>Mesadas que recibes al año</span><select id="npen"><option>13</option><option>14</option><option>12</option></select></label>
+ </fieldset>
+ <fieldset data-r="mixto prestacion independiente pensionado"><legend>Otros ingresos</legend>
+  <label class="f" data-r="mixto pensionado"><span>Honorarios como independiente, al mes</span><input type="text" inputmode="numeric" id="honor"></label>
+  <label class="f" data-r="mixto pensionado prestacion independiente"><span>Costos de tu actividad independiente, al año</span><small>Si los restas, pierdes el 25 % exento sobre los honorarios.</small><input type="text" inputmode="numeric" id="costos"></label>
+  <label class="f"><span>Arriendos que recibes, al mes</span><input type="text" inputmode="numeric" id="arriendo"></label>
+  <label class="f"><span>Gastos de lo arrendado, al año</span><small>Predial, administración, reparaciones.</small><input type="text" inputmode="numeric" id="garr"></label>
+  <label class="f"><span>Intereses y otros rendimientos, al año</span><input type="text" inputmode="numeric" id="otros"></label>
+  <label class="f"><span>Dividendos, al año</span><small>De utilidades que ya pagaron impuesto en la empresa.</small><input type="text" inputmode="numeric" id="divid"></label>
+ </fieldset>
+ <fieldset data-r="empleado obra"><legend>Otros ingresos</legend>
+  <p class="mid" style="font-size:15px">¿Recibes algo además del salario, aunque sea poco? Honorarios, arriendos, intereses o dividendos también cuentan.</p>
+  <button type="button" id="masing">Agregar otros ingresos</button>
+ </fieldset>
+ <fieldset><legend>Lo que puedes restar</legend>
+  <label class="f"><span>Personas a tu cargo</span><small>Que cumplan los requisitos de dependiente ante la DIAN.</small><select id="dep"></select></label>
+  <label class="f"><span>Intereses de tu crédito de vivienda, al año</span><small>Solo intereses, no toda la cuota.</small><input type="text" inputmode="numeric" id="viv"></label>
+  <label class="f"><span>Medicina prepagada, al año</span><input type="text" inputmode="numeric" id="prep"></label>
+  <label class="f"><span>Aportes voluntarios a pensión o AFC, al año</span><input type="text" inputmode="numeric" id="vol"></label>
+  <label class="f"><span>Compras con factura electrónica, al año</span><small>Pagadas con tarjeta o medios electrónicos. Se resta el 1 %.</small><input type="text" inputmode="numeric" id="fe"></label>
+ </fieldset>
+ <div id="efec" aria-live="polite" style="margin:-12px 0 26px;padding:14px 16px;background:var(--bg);border-radius:4px"><b id="ef1"></b><p id="ef2" style="margin:.3em 0 0;font-size:15px"></p></div>
+ <fieldset><legend>Tus bienes</legend>
+  <label class="f"><span>Valor de todos tus bienes al cierre de 2027</span><small>Inmuebles por su precio de compra o avalúo, carro, cuentas e inversiones. No restes deudas. Solo sirve para saber si debes declarar; no cambia lo que pagas.</small><input type="text" inputmode="numeric" id="patr"></label>
+ </fieldset>
+ <fieldset data-r="empleado obra mixto prestacion independiente pensionado"><legend>La retención que te hacen</legend>
+  <label class="f"><span>¿Te descuentan retención en la fuente?</span><small>Búscala en tu desprendible de pago como «retención en la fuente» o «retefuente».</small><select id="rmodo"><option value="auto">No sé, estímala por mí</option><option value="si">Sí, y sé cuánto</option><option value="no">No me descuentan</option></select></label>
+  <label class="f" id="rvall"><span>Total que te retienen en el año</span><small>Suma los descuentos de todos los meses y de todos los que te pagan.</small><input type="text" inputmode="numeric" id="rval"></label>
+ </fieldset>
+ <button type="button" id="cero">Poner todo en cero</button>
+</form>
+
+<div>
+ <section class="sec"><h2>En el año</h2><table id="anual"></table><p id="decl"></p></section>
+ <section class="sec" id="nomina"><h2 id="mesh">En tu nómina de un mes normal</h2><table id="mes"></table>
+  <p class="mid" id="mesn" style="font-size:14px">La retención es un anticipo de la renta, no se suma a ella. Tu empresa puede usar otro procedimiento y dar una cifra distinta.</p></section>
+ <section class="sec"><h2>Lo que te faltaría al declarar</h2><p class="mid" style="font-size:14px">Tu declaración del año 2027, con la Ley 2646. Se presenta en 2028.</p><table id="saldo"></table><p id="saldot"></p><p id="saldod"></p><p id="oblig"></p></section>
+ <section class="sec" style="margin-bottom:0"><h2>Cómo sale tu renta</h2><table id="paso"></table>
+ <style>.exp{padding-left:1.25em;margin:14px 0}.exp li{margin:.7em 0;max-width:68ch}.exp li::marker{font-weight:600}</style>
+ <h3 style="margin-top:26px">Cómo leer esa tabla</h3><ol class="exp" id="exp"></ol>
+ <div id="trw"><h3 style="margin-top:26px">El impuesto, tramo por tramo</h3><p class="mid" style="font-size:14px">Cada tarifa se cobra solo sobre la parte de tu base que cae en ese tramo.</p><table id="tramos"></table></div></section>
+</div>
+</div></main>
+
+<style>
+.sal button{display:grid;grid-template-columns:86px 1fr 104px;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;text-align:left;font-weight:400}
+.sal i{height:20px;background:var(--hot);display:block;min-width:2px}.sal b{text-align:right}
+.two{display:grid;gap:28px clamp(28px,5vw,64px)}@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band"><div class="two"><div><h2>Cuánto más paga cada salario al año</h2>
+<p>Empleado con prima y cesantías, sin deducciones propias. Toca un salario para usarlo en la calculadora.</p></div><div class="sal" id="sal"></div></div></section>
+
+<style>.aho{background:var(--panel)}.aho article{border-top:1px solid var(--line);padding:16px 0}.aho article p{margin:.35em 0 .6em}.aho .big2{font:500 26px/1.15 "Space Grotesk",sans-serif;display:block;margin:4px 0}</style>
+<section class="band aho" id="ahorro"><h2>Cómo pagar menos sin salirte de la ley</h2><p id="ahoi"></p><div class="two"><div id="aho1"></div><div id="aho2"></div></div></section>
+<style>.camb{background:#06222e;color:#e4f4fa;--line:#24505f;--mid:#a5c4d1;--ink:#e4f4fa}
+.camb .r{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;border-top:1px solid var(--line);padding:12px 0}.camb .r b{grid-column:1/-1}.camb .r span:last-child{color:#ff86b2}
+.camb ul,.src ul{padding-left:1.1em;margin:.6em 0}.camb li,.src li{margin:.5em 0}</style>
+<section class="band camb"><h2>Qué cambió para las personas</h2><p class="mid">A la izquierda la regla anterior, a la derecha la nueva. Pesos con la UVT de 2027.</p>
+<div class="two"><div id="cambios"></div><div>
+<h3>Otros cambios que se sienten en el bolsillo</h3>
+<ul><li>Celulares de hasta $1,2 millones y computadores de hasta $2,8 millones pasan a pagar IVA del 19 % desde enero de 2027.</li>
+<li>Las compras al exterior de hasta USD 200 pagan IVA del 19 % desde enero de 2027.</li>
+<li>La gasolina pasa a IVA del 19 %. El ACPM sigue en 5 %.</li>
+<li>Los carros eléctricos e híbridos particulares pasan del 5 % al 19 % en 2028. Los eléctricos de hasta $80,2 millones siguen en 5 % durante ese año.</li>
+<li>El impuesto anual al patrimonio se acaba desde 2027.</li>
+<li>Quien contrata a un independiente le retendrá la seguridad social desde abril de 2027.</li>
+<li>Hay rebaja de sanciones e intereses para deudas con la DIAN, con plazo general hasta el 30 de junio de 2027.</li></ul>
+<h3>Lo que se cayó en el Congreso</h3>
+<ul><li>El IVA a la canasta familiar.</li><li>El nuevo impuesto a la riqueza.</li><li>Subir del 20 % al 30 % el impuesto a loterías y apuestas: sigue en 20 %.</li></ul></div></div></section>
+
+<section class="band src"><div class="two"><div><h2>Qué tener en cuenta</h2>
+<ul><li>Las dos columnas usan los valores de 2027, para que la diferencia sea solo por la reforma: salario mínimo de $1.927.746 y UVT de $55.673.</li>
+<li>Esa UVT es la definitiva: la DIAN la fijó en la Resolución 000045 del 23 de diciembre de 2026.</li>
+<li>La nueva tarifa de salud se aplica a toda la base, no solo al excedente. Es la lectura de los especialistas en nómina; el artículo no lo dice de forma expresa. Por eso pasar apenas de 3 o 4 salarios mínimos sube el descuento de golpe.</li>
+<li>Para honorarios se cotiza sobre el 40 % del ingreso. No se incluyen ARL, ni aportes por arriendos o rendimientos.</li>
+<li>La pensión se deja igual en ambas columnas.</li>
+<li>Para pensionados no se incluye el fondo de solidaridad de las mesadas más altas.</li>
+<li>Si trabajas por tu cuenta, los aportes se calculan mes a mes. En los meses en que ganas menos de un salario mínimo, después de costos, se supone que no cotizas.</li>
+<li>No calcula premios, venta de inmuebles ni a la Fuerza Pública, que conserva la tabla anterior.</li>
+<li>Es una estimación para planear. Para declarar, confirma con un contador.</li></ul></div>
+<div><h2>Fuentes</h2><ul id="src"></ul><p class="mid">Consultadas entre el 27 y el 29 de diciembre de 2026.</p></div></div></section>
+
+<footer class="band" style="padding-block:22px;border-top:1px solid var(--line);font-size:15px"><b>Creada por @acm_ll con ayuda de Claude</b><br><span class="mid">© 2026. Todos los derechos reservados.</span></footer>
+
+<style>#fix{position:fixed;inset:auto 0 0;background:var(--hot);color:#23000f;padding:10px max(16px,calc((100vw - 1160px)/2)) calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;z-index:5}#fix b{font:600 22px "Space Grotesk",sans-serif}</style>
+<style>#fix span{display:block;font-size:13px;line-height:1.3}#fix b{display:block;line-height:1.15;font-size:21px}#fix div+div{text-align:right}</style>
+<div id="fix"><div><span>Total que pagas en 2027</span><b class="num" id="ft"></b></div><div><span id="fl"></span><b class="num" id="fv"></b></div></div>
+
+<script>
+{
+const UVT=55673,SM=1927746,$=i=>document.getElementById(i);
+// Tablas: [desde, tarifa, suma fija en UVT]
+const OLD={renta:[[0,0,0],[1090,.19,0],[1700,.28,116],[4100,.33,788],[8670,.35,2296],[18970,.37,5901],[31000,.39,10352]],
+ ret:[[0,0,0],[95,.19,0],[150,.28,10],[360,.33,69],[640,.35,162],[945,.37,268],[2300,.39,770]],
+ ex:790,cap:1340,dep:72,tope:1400,sal:()=>.04,ind:()=>.125};
+const NEW={renta:[[0,0,0],[720,.09,0],[1090,.19,33],[1700,.28,149],[4100,.33,821],[8670,.35,2329],[18970,.37,5934],[31000,.39,10385]],
+ ret:[[0,0,0],[65,.09,0],[95,.19,3],[150,.28,13],[360,.33,72],[640,.35,164],[945,.37,271],[2300,.39,772]],
+ ex:630,cap:1180,dep:40,tope:1040,
+ sal:s=>s<=3?.04:s<=4?.045:s<=10?.055:s<=20?.06:.065, ind:s=>s<=3?.125:s<=4?.13:s<=10?.135:.14};
+const tab=(t,b)=>{let r=t[0];for(const x of t)if(b>x[0])r=x;return (b-r[0])*r[1]+r[2]};
+const fsp=s=>s<4?0:s<16?.01:s<17?.012:s<18?.014:s<19?.016:s<=20?.018:.02;
+const cesEx=u=>u<=350?1:u<=410?.9:u<=470?.8:u<=530?.6:u<=590?.4:u<=650?.2:0;
+function calc(d,R){
+ const min=Math.min,max=Math.max,m=d.meses;
+ // aportes mensuales
+ const H=d.honm||Array(12).fill(d.honor), hon=H.reduce((a,b)=>a+b,0);
+ const b1=d.salario?min(d.integral?d.salario*.7:max(d.salario,SM),25*SM):0;
+ // cada mes de independiente; quien trabaja por su cuenta resta antes sus costos
+ const kc=d.neteo&&hon?min(1,d.costos/hon):0;
+ const M12=H.map(x=>{const y=x*(1-kc);let b=y>=SM?y*.4:0;if(b&&!b1)b=max(b,SM);b=min(b,25*SM-b1);const f=fsp((b1+b)/SM);
+  return{x,b,f,s:b*R.ind(b/SM),p:d.sinPen?0:b*(.16+f)}});
+ const {f,s:s2,p:p2}=M12[0], s1=b1*R.sal(b1/SM), p1=b1*(.04+f), S2=M12.reduce((a,q)=>a+q.s,0), P2=M12.reduce((a,q)=>a+q.p,0);
+ // pensión: exenta hasta 1.000 UVT por mesada; salud 4, 10 o 12 %, sin cambios
+ const pu=d.pen/SM, sp=min(d.pen,25*SM)*(pu<=1?.04:pu<=2?.1:.12), penT=d.pen*d.npen, spT=sp*12;
+ const penG=max(0,d.pen-sp-1000*UVT)*12+max(0,d.pen-1000*UVT)*max(0,d.npen-12);
+ const vob=min(d.vob||0,(d.salario*m+hon)*.25,2500*UVT);
+ const salud=s1*m+S2, pens=p1*m+P2;
+ // cédula general
+ const prima=d.prima&&!d.integral?d.salario*m/12:0, c0=d.ces&&!d.integral?d.salario*m/12:0, ces=c0*(1+.12*m/12);
+ const emp=d.salario*m+prima+d.extra+ces, conC=d.costos>0||d.nolab;
+ const cap=d.arriendo*12+d.otros;
+ const bruto=emp+hon+cap, neto=max(0,bruto-salud-pens-vob);
+ const lab=emp+(conC?0:hon), apL=(s1+p1)*m+(conC?0:S2+P2)+vob;
+ const viv=min(d.viv,1200*UVT)+min(d.icetex||0,100*UVT), prep=min(d.prep,192*UVT), dep10=d.dep?min(lab*.1,384*UVT):0;
+ const vol=min(d.vol,bruto*.3,3800*UVT), cesX=ces*cesEx(d.salario/UVT);
+ const ex25=min(max(0,lab-apL-viv-prep-dep10-vol-cesX)*.25,R.ex*UVT);
+ const pedido=viv+prep+dep10+vol+cesX+ex25, resta=min(pedido,neto*.4,R.cap*UVT);
+ const depX=d.dep*R.dep*UVT, fe=min(d.fe*.01,240*UVT), costos=min(d.costos,hon)+min(d.garr,cap);
+ const base=max(0,neto-costos-resta-depX-fe)+penG;
+ let renta=tab(R.renta,base/UVT)*UVT, divT;
+ const du=d.divid/UVT;
+ if(R===NEW)divT=max(0,du-300)*.1*UVT;
+ else divT=max(0,tab(R.renta,base/UVT+du)*UVT-renta-max(0,du-1090)*.19*UVT);
+ // nómina del mes
+ const sal=d.salario, n=sal-s1-p1, dm=min(viv,1200*UVT)/12+prep/12+(d.dep?min(sal*.1,32*UVT):0)+vol/12;
+ const x=min(max(0,n-dm)*.25,R.ex/12*UVT), bm=max(0,n-min(dm+x,n*.4,R.cap/12*UVT));
+ const ret=tab(R.ret,bm/UVT)*UVT;
+ // retención estimada del año: extralegales en dos pagos, prima de ley aparte
+ const rx=y=>{const k=n+y;return tab(R.ret,max(0,k-min(dm+min(max(0,k-dm)*.25,R.ex/12*UVT),k*.4,R.cap/12*UVT))/UVT)*UVT}, rp=prima/2;
+ const retA=sal?(m>1?ret*(m-2)+2*rx(d.extra/2):rx(d.extra))+2*tab(R.ret,(rp-min(rp*.25,R.ex/12*UVT))/UVT)*UVT:0;
+ // cobro de un contratista
+ const bc=H[0]-s2-p2, dc=viv/12+prep/12+(d.dep?min(H[0]*.1,32*UVT):0)+vol/12, xc=min(max(0,bc-dc)*.25,R.ex/12*UVT);
+ const retC=conC?null:tab(R.ret,max(0,bc-min(dc+xc,bc*.4,R.cap/12*UVT))/UVT)*UVT;
+ return{retA,bm,salud:salud+spT,pens,renta,divT,total:salud+spT+pens+renta+divT,bruto,aportes:salud+pens+vob+spT,penT,penG,penE:max(0,penT-spT-penG),sp,s2,p2,retC,M12,ex25,neteo:kc,
+  hueco:max(0,min(neto*.4,R.cap*UVT)-resta),conC,hon,costos,resta,otras:depX+fe,base,
+  s1,p1,ret,neto:sal-s1-p1-ret,declara:bruto+penT+d.divid>=R.tope*UVT||d.patr>4500*UVT||(R===NEW&&base>720*UVT)}
+}
+const F=n=>(Math.round(n)+0).toLocaleString('es-CO').replace(/^-/,'−'), P=n=>(n<0?'−$':'$')+F(Math.abs(n)), D=n=>Math.abs(n)<.5?'0':(n>0?'+':'')+F(n);
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],V=MES.map((_,i)=>'v'+i);
+const ROL={empleado:['Empleado con salario fijo','Tu empresa te descuenta salud, pensión y retención. Lo nuevo: salud sube si ganas más de 3 salarios mínimos y la retención empieza en una base menor.'],
+obra:['Obra o labor','Es un contrato laboral: pagas igual que cualquier empleado, con prima y cesantías por el tiempo trabajado. Ajusta los meses a lo que dure la obra.'],
+prestacion:['Prestación de servicios','Pagas tú toda la salud y la pensión, sobre el 40 % de los honorarios. Desde abril de 2027 las empresas te las descontarán del pago y las girarán. No hay prima ni cesantías.'],
+independiente:['Independiente con ingresos variables','Los aportes se calculan cada mes, sobre el 40 % de lo que queda tras tus costos. La renta se calcula sobre la suma del año, así que un mes muy bueno se compensa con uno flojo.'],
+mixto:['Salario fijo más otros ingresos','La renta suma todo: salario, honorarios, arriendos y rendimientos. Por eso el ingreso adicional suele pagar la tarifa más alta de las que te tocan.'],
+pensionado:['Pensionado','La ley no cambió la salud de los pensionados ni la exención de cada mesada hasta $55,7 millones. Lo que sí cambia: hay que declarar desde $57,9 millones de ingresos al año, aunque no salga impuesto. La reforma te sube el pago solo si tienes otros ingresos o una mesada mayor a la exenta.']};
+const DED=['dep','viv','prep','vol','fe','patr'],CAP=['arriendo','garr','otros','divid'],EMP=['salario','meses','extra','prima','ces'];
+const PICK={empleado:[...EMP,'integral'],obra:EMP,prestacion:['costos',...CAP],independiente:['costos',...CAP],mixto:[...EMP,'integral','honor','costos',...CAP],pensionado:['pen','npen','honor','costos',...CAP]};
+const ver=s=>{const d={salario:0,meses:12,extra:0,prima:false,ces:false,integral:false,honor:0,costos:0,arriendo:0,garr:0,otros:0,divid:0,pen:0,npen:13};
+ for(const k of[...PICK[s.rol],...DED])d[k]=s[k];
+ if(s.rol=='prestacion')d.honm=MES.map((_,i)=>i<s.mesc?s.honp:0);
+ if(s.rol=='independiente'){d.honm=V.map(k=>s[k]);d.neteo=true;d.nolab=s.negocio}
+ if(s.rol=='pensionado')d.sinPen=true;return d};
+const money=['patr','rval','honp','pen',...V,'salario','extra','honor','costos','arriendo','garr','otros','divid','viv','prep','vol','fe'],chk=['prima','ces','integral','negocio'],selx=['meses','dep','mesc','npen','rmodo'];
+const EJ={salario:8e6,extra:0,honor:0,costos:0,arriendo:0,garr:0,otros:0,divid:0,viv:0,prep:0,vol:0,fe:0,prima:true,ces:true,integral:false,meses:12,dep:0,rol:'empleado',honp:7e6,mesc:12,negocio:false,pen:5e6,npen:13,rmodo:'auto',rval:0,patr:0};
+[6,4,9,5,0,12,7,3,8,10,6,15].forEach((x,i)=>EJ['v'+i]=x*1e6);for(const r in ROL)EJ['t_'+r]=false;
+const mm=u=>'$'+(u*UVT/1e6).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})+' millones';
+let S={...EJ},tocado=false;
+$('rol').innerHTML=Object.keys(ROL).map(r=>`<label><input type="radio" name="rol" value="${r}" id="r_${r}"><span>${ROL[r][0]}</span></label>`).join('');
+$('meses12').innerHTML=MES.map((x,i)=>`<label class="f"><span>${x}</span><input type="text" inputmode="numeric" id="v${i}"></label>`).join('');
+$('mesc').innerHTML=$('meses').innerHTML=Array.from({length:12},(_,i)=>`<option>${12-i}</option>`).join('');
+$('dep').innerHTML=[0,1,2,3,4].map(i=>`<option value="${i}">${i==4?'4 o más':i||'Ninguna'}</option>`).join('');
+const fill=()=>{for(const k of money)$(k).value=S[k]?F(S[k]):'0';for(const k of chk)$(k).checked=S[k];for(const k of selx)$(k).value=S[k];$('r_'+S.rol).checked=true};
+const rows=(h,a,t)=>`<thead><tr><th></th>${h.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>`+a.map((r,i)=>`<tr class="${t&&i==a.length-1?'t':''}"><td>${r[0]}</td><td>${F(r[1])}</td><td>${F(r[2])}</td><td class="${Math.abs(r[2]-r[1])>.5?'hot':''}">${D(r[2]-r[1])}</td></tr>`).join('')+'</tbody>';
+const H=['Antes','Ahora','Diferencia'];
+function draw(){
+ document.querySelectorAll('[data-r]').forEach(e=>e.hidden=!e.dataset.r.split(' ').includes(S.rol));
+ $('rolt').textContent=ROL[S.rol][1];
+ const C=ver(S),o=calc(C,OLD),n=calc(C,NEW),d=n.total-o.total,z=Math.round(d);
+ $('ej').hidden=S['t_'+S.rol];
+ $('lead').textContent=z>0?'Pagarás de más en 2027':z<0?'Pagarás menos en 2027':'Pagarás lo mismo en 2027';
+ $('big').textContent=P(Math.abs(d));
+ $('sub').textContent=z?`Unos ${P(Math.abs(d)/12)} al mes, repartido en el año.`:'La reforma no cambia tu renta ni tus aportes.';
+ const M=Math.max(o.total,n.total,1);
+ $('vo').textContent=P(o.total);$('vn').textContent=P(n.total);
+ $('bo').style.width=o.total/M*100+'%';$('bn').style.width=n.total/M*100+'%';
+ $('fl').textContent=z<0?'Menos por la reforma':'De más por la reforma';$('ft').textContent=P(n.total);
+ {const p=C.dep||C.viv||C.prep||C.vol||C.fe,q=calc({...C,dep:0,viv:0,prep:0,vol:0,fe:0},NEW),g=q.total-n.total,lleno=n.hueco<1&&(C.viv||C.prep||C.vol);
+  $('efec').hidden=!p;$('ef1').textContent=g>1?`Lo que restas te ahorra ${P(g)} al año`:'Lo que restas no te ahorra nada por ahora';
+  $('ef2').textContent=(g>1?`Tu total baja de ${P(q.total)} a ${P(n.total)}.${Math.abs(q.total-calc({...C,dep:0,viv:0,prep:0,vol:0,fe:0},OLD).total-d)<g*.3?' La cifra «de más por la reforma» casi no se mueve porque estas deducciones ya te servían con las reglas anteriores.':''}`+(d-(q.total-calc({...C,dep:0,viv:0,prep:0,vol:0,fe:0},OLD).total)>1?' Si esa cifra sube un poco no es que pagues más: es que antes te rebajaban más que ahora.':''):q.renta<1?'Tu impuesto de renta ya era cero sin restar nada.':'')+(n.renta<1&&q.renta>=1?' Tu renta ya llegó a cero, así que restar más no te ahorra más.':lleno&&q.renta>=1?` Ya llegaste al tope de exentas y deducciones, ${P(n.resta)}. Lo que agregues en vivienda, medicina prepagada o aportes voluntarios ya no baja nada.`:'')}
+ $('fv').textContent=P(Math.abs(d));
+ const a=[['Impuesto de renta',o.renta,n.renta]];
+ if(C.divid)a.push(['Impuesto a dividendos',o.divT,n.divT]);
+ a.push(['Aporte a salud',o.salud,n.salud]);if(S.rol!='pensionado')a.push(['Aporte a pensión',o.pens,n.pens]);a.push(['Total',o.total,n.total]);
+ $('anual').innerHTML=rows(H,a,1);
+ $('decl').innerHTML=C.patr>4500*UVT?`Tendrías que declarar renta con las dos reglas: tus bienes pasan de ${mm(4500)}.${n.renta<1?' Declarar no es pagar: tu impuesto sale en cero.':''}`:n.declara?(o.declara?'Tendrías que declarar renta con las dos reglas.'+(S.rol=='pensionado'&&!n.renta?' Declarar no es pagar: tu impuesto sale en cero.':''):'<span class="hot">Ahora tendrías que declarar renta</span> por tus ingresos de 2027. Con la regla anterior, no.'+(n.renta<1?' Declarar no es pagar: tu impuesto sale en cero.':'')):C.patr?'Por ingresos y bienes no tendrías que declarar renta. Revisa también tus compras con tarjeta y tus consignaciones.':'Por ingresos no tendrías que declarar renta. Revisa también tus bienes, compras con tarjeta y consignaciones.';
+ const NR='La retención es un anticipo de la renta, no se suma a ella. ';let mh='',mr=[],mt='';
+ if(C.salario){mh='En tu nómina de un mes normal';mr=[['Salud',o.s1,n.s1],['Pensión y solidaridad',o.p1,n.p1],['Retención',o.ret,n.ret],['Te queda',o.neto,n.neto]];mt=NR+'Tu empresa puede usar otro procedimiento y dar una cifra distinta.'}
+ else if(S.rol=='prestacion'&&S.honp){mh='En tu cobro de un mes';const g=x=>x.retC??0;mr=[['Salud',o.s2,n.s2],['Pensión y solidaridad',o.p2,n.p2]];if(!n.conC)mr.push(['Retención',o.retC,n.retC]);mr.push(['Te queda',S.honp-o.s2-o.p2-g(o),S.honp-n.s2-n.p2-g(n)]);
+  mt=n.conC?'Al restar costos, tu cliente te aplica otra retención, que no está en esta tabla.':NR+'Supone que le informas a tu cliente que no restarás costos. Si los restas, la retención es otra.'}
+ else if(S.rol=='independiente'&&n.hon){mh='Tus aportes, mes a mes';mr=MES.map((x,i)=>[x,o.M12[i].s+o.M12[i].p,n.M12[i].s+n.M12[i].p]);mr.push(['Año',o.salud+o.pens,n.salud+n.pens]);mt='Salud y pensión sobre el 40 % del ingreso, después de repartir tus costos. Aparta además para la renta: '+P(n.renta/12)+' al mes en promedio.'}
+ else if(S.rol=='pensionado'&&S.pen){mh='En tu mesada';mr=[['Salud',o.sp,n.sp],['Te queda',S.pen-o.sp,S.pen-n.sp]];mt='La pensión paga 4 % de salud hasta un salario mínimo, 10 % hasta dos y 12 % de ahí en adelante. La reforma no tocó esos porcentajes.'}
+ if(S.rmodo=='no'){const i=mr.findIndex(x=>x[0]=='Retención');if(i>=0){const r=mr[i],z=mr[mr.length-1];z[1]+=r[1];z[2]+=r[2];r[1]=r[2]=0;mt='Marcaste que no te hacen retención, por eso va en cero.'}}
+ $('rvall').hidden=S.rmodo!='si';
+ {const imp=n.renta+n.divT,auto=C.salario?n.retA:S.rol=='prestacion'&&!n.conC?n.retC*S.mesc:0,rt=S.rmodo=='no'?0:S.rmodo=='si'?S.rval:auto,sd=Math.round(imp-rt),sin=S.rmodo=='auto'&&(['independiente','pensionado'].includes(S.rol)||S.rol=='prestacion'&&n.conC||S.rol=='mixto'&&!C.salario),
+   parte=S.rmodo=='auto'&&S.rol=='mixto'&&C.salario&&(C.honor||C.arriendo||C.otros||C.divid);
+  $('saldo').innerHTML='<tbody>'+[['Impuesto de renta del año',imp],['Menos lo que ya te retuvieron',-rt],[sd<0?'Saldo a tu favor':'Te faltaría pagar',Math.abs(sd)]].map((r,i)=>`<tr class="${i==2?'t':''}"><td>${r[0]}</td><td>${F(r[1])}</td></tr>`).join('')+'</tbody>';
+  $('saldot').textContent=(sd<0?'Te retuvieron de más. Si declaras, puedes pedir la devolución o usarlo para el año siguiente.':sd>0?(rt?'Lo retenido no alcanza a cubrir el impuesto. ':'Sin retención, pagas todo junto al declarar. ')+`Aparta unos ${P(sd/12)} al mes para no llevarte una sorpresa.`:'No te quedaría nada por pagar.')+(sin&&imp>1?' No puedo estimar la retención de este perfil porque depende de quién te pague. Si te la hacen, elige «Sí, y sé cuánto».':parte?' Solo estimé la retención del salario, no la de tus otros ingresos.':S.rmodo=='auto'&&rt?' La retención es una estimación; el dato exacto está en tu desprendible.':'');
+  {const Z={...C,dep:0,viv:0,prep:0,vol:0,fe:0},z=calc(Z,NEW),zi=z.renta+z.divT,za=C.salario?z.retA:S.rol=='prestacion'&&!z.conC?z.retC*S.mesc:0,zr=S.rmodo=='auto'?za:rt,sube=Math.round(sd-(zi-zr));
+   $('saldod').innerHTML=S.rmodo=='auto'&&sube>1?`<b>Este saldo es ${P(sube)} más alto que sin tus deducciones, pero no pagas más.</b> Tu impuesto del año ${zi-imp>1?'baja '+P(zi-imp):'queda igual'} y te retienen ${P(zr-rt)} menos durante el año. Recibes más cada mes y dejas más para el final.`:S.rmodo=='auto'&&zr-rt>1?`Tus deducciones también bajan la retención: te descuentan ${P(zr-rt)} menos en el año. Por eso este saldo puede subir al agregar una deducción, aunque el total que pagas no suba.`:'';$('saldod').hidden=!$('saldod').innerHTML}
+  $('oblig').innerHTML=C.salario?(n.bm>65*UVT?`<b>Tu empresa sí debe retenerte.</b> Tu base de un mes normal es ${P(n.bm)} y la retención empieza en ${P(65*UVT)}.`:`<b>En un mes normal no te toca retención.</b> Tu base es ${P(n.bm)} y empieza en ${P(65*UVT)}. En meses con primas o bonos sí podría aparecer.`):''}
+ $('nomina').hidden=!mr.length;$('mesh').textContent=mh;$('mes').innerHTML=rows(H,mr,1);$('mesn').textContent=mt;
+ const q=[['Ingresos del año',o.bruto+o.penT,n.bruto+n.penT],['Menos aportes',-o.aportes,-n.aportes]];
+ if(o.costos)q.push(['Menos costos y gastos',-o.costos,-n.costos]);
+ if(o.penT)q.push(['Menos pensión exenta',-o.penE,-n.penE]);
+ q.push(['Menos exentas y deducciones',-o.resta,-n.resta]);
+ if(o.otras)q.push(['Menos dependientes y factura electrónica',-o.otras,-n.otras]);
+ q.push(['Base que paga impuesto',o.base,n.base]);
+ $('paso').innerHTML=rows(H,q,1);
+ // explicación con las cifras de la persona
+ const b=x=>`<b class="num">${P(x)}</b>`,dr=n.renta-o.renta,db=n.base-o.base,porT=tab(NEW.renta,o.base/UVT)*UVT-o.renta,porB=dr-porT,L=[];
+ L.push(`El impuesto no se cobra sobre todo lo que ganas. A tus ingresos, ${b(o.bruto+o.penT)}, se les van restando cosas hasta llegar a la <b>base</b>. Por eso esas filas llevan signo menos.`);
+ L.push(`La columna <b>Diferencia</b> es «ahora» menos «antes». En las filas que restan, un <b>+</b> no es algo bueno: quiere decir que ahora te dejan restar menos.`);
+ if(Math.abs(n.aportes-o.aportes)>1)L.push(`Tus aportes suben ${b(n.aportes-o.aportes)}. Los pagas, pero como se restan de la base, te bajan un poco la renta.`);
+ if(o.resta-n.resta>1)L.push(`Las exentas y deducciones pasan de ${b(o.resta)} a ${b(n.resta)}. Son ${b(o.resta-n.resta)} que antes no pagaban impuesto y ahora sí.`);
+ if(o.otras-n.otras>1)L.push(`Por las personas a tu cargo restas ${b(o.otras-n.otras)} menos.`);
+ L.push(Math.abs(db)<1?`La base queda igual: ${b(n.base)}.`:`Sumando todo, la base ${db>0?'sube':'baja'} ${b(Math.abs(db))} y queda en ${b(n.base)}.`);
+ L.push(n.renta<1?`Esa base no pasa de ${b(720*UVT)}, el punto donde empieza el impuesto. Por eso tu renta es cero.`:`A esa base se le aplican las tarifas. Tu impuesto pasa de ${b(o.renta)} a ${b(n.renta)}: ${b(dr)} más. ${porT>1?(Math.abs(porB)>1?`Por el tramo nuevo del 9 % pagas ${b(porT)} más`:'Toda la diferencia sale del tramo nuevo del 9 %'):'El tramo nuevo del 9 % casi no te toca'}${Math.abs(porB)>1?` y el cambio de tu base ${porB>0?'suma':'resta'} ${b(Math.abs(porB))}`:''}.`);
+ $('exp').innerHTML=L.map(x=>`<li>${x}</li>`).join('');
+ $('trw').hidden=n.renta<1;
+ const cut=[0,720,1090,1700,4100,8670,18970,31000],pt=(T,B,i)=>{const u=B/UVT,lo=cut[i],hi=cut[i+1]??1e12,k=T.findIndex(x=>x[0]===lo);if(k<0||u<=lo)return 0;return(u>hi&&T[k+1]&&T[k+1][0]===hi?T[k+1][2]-T[k][2]:(Math.min(u,hi)-lo)*T[k][1])*UVT};
+ const tr=[];cut.forEach((c,i)=>{if(Math.max(o.base,n.base)<=c*UVT)return;const r=Math.round(NEW.renta[i][1]*100);tr.push([`${i==0?'Primeros '+mm(cut[1]):i==7?'Más de '+mm(c):`De ${mm(c).split(' ')[0]} a ${mm(cut[i+1])}`}<br><span class="mid">${i==1?'antes 0 %, ahora 9 %':r+' %'}</span>`,pt(OLD.renta,o.base,i),pt(NEW.renta,n.base,i)])});
+ tr.push(['Impuesto de renta',tr.reduce((a,x)=>a+x[1],0),tr.reduce((a,x)=>a+x[2],0)]);$('tramos').innerHTML=rows(H,tr,1);
+ ideas(C,n);
+}
+let prev=null;
+function ideas(C,n){
+ const T=x=>{const r=calc({...C,...x},NEW);return r.renta+r.divT},b0=n.renta+n.divT,A=[],B=[];
+ const art=(t,g,p,bt='')=>`<article><h3>${t}</h3>${g?`<span class="big2">${g}</span>`:''}<p>${p}</p>${bt}</article>`;
+ $('ahoi').textContent=n.renta<1?'Con estos datos tu impuesto de renta es cero, así que ninguna deducción te ahorraría nada hoy. Úsalas si tus ingresos suben.':'Calculado con tus datos y las reglas nuevas. Los aportes obligatorios de salud y pensión no se pueden rebajar; lo que se puede bajar es la renta.';
+ // aporte voluntario: el menor aporte que logra el mayor ahorro
+ const top=Math.min((n.bruto)*.3,3800*UVT);let bv=C.vol,best=b0;
+ if(top>C.vol)for(let i=1;i<=120;i++){const v=C.vol+(top-C.vol)*i/120,t=T({vol:v});if(t<best-500){best=t;bv=v}}
+ const add=Math.ceil((bv-C.vol)/1e5)*1e5;
+ const und=prev!==null?'<button type="button" id="ahx">Deshacer</button>':'';
+ if(n.renta>=1)A.push(best<b0-500?art('Ahorrar en pensión voluntaria o cuenta AFC',`Hasta ${P(b0-best)} menos al año`,`Es lo que bajaría tu renta si ahorras ${P(add)} en el año, unos ${P(add/12)} al mes. Más allá de eso ya no baja. No es un gasto, sigue siendo tu plata, pero conviene tenerla quieta 10 años o usarla para comprar vivienda; si la sacas antes, devuelves el beneficio. Una cuenta AFC también sirve para pagar tu crédito de vivienda.`,`<button type="button" id="ahv" data-v="${C.vol+add}">Probarlo en la calculadora</button> ${und}`):art('Ahorrar en pensión voluntaria o cuenta AFC','',C.vol?'Con lo que ya pusiste llegas al máximo que te sirve. Ahorrar más ahí no bajaría tu renta.':'Ya llegaste al tope de exentas y deducciones, así que en tu caso no bajaría la renta.',und));
+ const u=1e6*12*.1,ob=b0-T({vob:u});
+ if(n.renta>=1&&S.rol!='pensionado'&&ob>1)A.push(art('Aportar de más a tu pensión obligatoria',`${P(ob/u*1e6)} menos por cada millón`,'Solo en un fondo privado, no en Colpensiones. No gasta el tope del 40 %, por eso sirve cuando ya lo llenaste. Es la opción más rígida: ese dinero es para tu pensión y sacarlo antes tiene una retención del 35 %. Tope: 25 % del ingreso.'));
+ const fe=b0-T({fe:C.fe+1e7});
+ A.push(art('Pedir siempre factura electrónica',fe>1?`${P(fe)} menos por cada $10 millones`:'','A tu nombre y cédula, pagando con tarjeta o transferencia. El 1 % de esas compras se resta por fuera del tope del 40 %. Suma mercado, gasolina, ropa, viajes y también una remodelación.'));
+ if(n.hon&&!C.nolab){let lo=0,hi=n.hon;const t0=T({costos:0});for(let i=0;i<40;i++){const c=(lo+hi)/2;T({costos:Math.max(1,c)})>t0?lo=c:hi=c}
+  if(t0>1)B.push(art('Elegir entre costos y el 25 % exento',`Punto de equilibrio: ${P(Math.round(hi/1e5)*1e5)}`,'Si tus costos del año con factura pasan de esa cifra, te conviene restarlos. Si son menores, deja los costos en cero y toma el 25 %. No se pueden usar los dos sobre los mismos honorarios.'))}
+ if(['independiente','prestacion','mixto'].includes(S.rol))B.push(art('Comparar con el Régimen Simple','','Reemplaza la renta por una tarifa sobre lo que facturas. Suele servir a negocios con pocos costos, y no siempre a profesionales. Pide a un contador que compare las dos cuentas antes de inscribirte.'));
+ if(['mixto','independiente','prestacion','pensionado'].includes(S.rol))B.push(art('Restar los gastos de lo que arriendas','','Predial, administración, seguros, reparaciones y la depreciación del inmueble, con soportes. Se restan por fuera del tope del 40 %.'));
+ B.push(art('Intereses de un crédito del Icetex','',`Los de tu educación superior se restan hasta ${mm(100)} al año. Van dentro del tope del 40 %.`));
+ B.push(art('El 4 por mil','','Puedes restar la mitad del 4 por mil que pagaste, con el certificado del banco. También va dentro del tope del 40 %.'));
+ B.push(art('Donar','','Te devuelve en impuesto el 25 % de lo donado a una entidad autorizada, sin pasar del 25 % de tu impuesto. Gastas más de lo que ahorras, así que hazlo solo si ya querías donar.'));
+ const X=[...A,...B],h=Math.ceil(X.length/2)-(X.length>5?1:0);$('aho1').innerHTML=X.slice(0,h).join('');$('aho2').innerHTML=X.slice(h).join('');
+}
+$('ahorro').onclick=e=>{const t=e.target;if(t.id=='ahv'){prev=S.vol;S.vol=+t.dataset.v}else if(t.id=='ahx'){S.vol=prev;prev=null}else return;fill();draw();save();($('ahx')||$('ahv'))?.focus()};
+$('masing').onclick=()=>{S.t_mixto=S['t_'+S.rol];S.rol='mixto';fill();draw();save();$('honor').focus()};
+$('copia').onclick=()=>{for(const k of V)S[k]=S.v0;S.t_independiente=true;fill();draw();save()};
+const save=()=>{try{localStorage.setItem('reforma-v1',JSON.stringify(S))}catch(e){}};
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('input',e=>{const t=e.target,k=t.id;
+ if(t.name=='rol'){S.rol=t.value;prev=null;draw();save();return}
+ if(k=='vol')prev=null;
+ if(money.includes(k)){const left=t.value.slice(0,t.selectionStart).replace(/\D/g,'').length,v=+t.value.replace(/\D/g,'').slice(0,12);S[k]=v;
+  const lead0=t.value.replace(/\D/g,'').match(/^0*/)[0].length;t.value=t.value.replace(/\D/g,'')?F(v):'';let c=0,i=0,w=Math.max(0,left-(v?lead0:0));while(c<w&&i<t.value.length)if(/\d/.test(t.value[i++]))c++;t.setSelectionRange(i,i)}
+ else S[k]=t.type=='checkbox'?t.checked:k=='rmodo'?t.value:+t.value;
+ S['t_'+S.rol]=true;draw();save()});
+$('form').addEventListener('focusin',e=>{if(money.includes(e.target.id))e.target.select()});
+$('form').addEventListener('focusout',e=>{if(money.includes(e.target.id)&&!e.target.value)e.target.value='0'});
+$('cero').onclick=()=>{for(const k of money)S[k]=0;S.dep=0;prev=null;S['t_'+S.rol]=true;fill();draw();save();$({prestacion:'honp',independiente:'v0',pensionado:'pen'}[S.rol]||'salario').focus()};
+const LS=[3,5,6,8,12,20,30,45].map(x=>{const d=ver({...EJ,rol:'empleado',salario:x*1e6});return[x,calc(d,NEW).total-calc(d,OLD).total]}),mx=Math.max(...LS.map(x=>x[1]));
+$('sal').innerHTML=LS.map(([x,v])=>`<button type="button" data-s="${x}"><span>$${x} mill.</span><i style="width:${v/mx*100}%"></i><b class="num">${v<.5?'Igual':'+'+F(v)}</b></button>`).join('');
+$('sal').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.salario=b.dataset.s*1e6;if(!['empleado','obra','mixto'].includes(S.rol))S.rol='empleado';S['t_'+S.rol]=true;fill();draw();save();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('cambios').innerHTML=[['Renta gravable desde la que se paga impuesto',`${mm(1090)} al año`,`${mm(720)} al año, con un tramo nuevo del 9 %`],
+['Tope del 25 % exento de los salarios',mm(790),mm(630)],['Tope de exentas y deducciones, dentro del 40 %',mm(1340),mm(1180)],
+['Descuento por cada persona a cargo, hasta 4',mm(72),mm(40)],['Ingresos desde los que hay que declarar',mm(1400),mm(1040)],
+['Base mensual desde la que hay retención',mm(95),mm(65)],
+['Salud del empleado','4 % para todos','4 % hasta 3 mínimos; 4,5 % hasta 4; 5,5 % hasta 10; 6 % hasta 20; 6,5 % en adelante'],
+['Salud del independiente','12,5 % de la base','12,5 % hasta 3 mínimos; 13 % hasta 4; 13,5 % hasta 10; 14 % en adelante'],
+['Dividendos','Se suman a la renta, con descuento del 19 %',`Aparte: 10 % sobre lo que pase de ${mm(300)}`]].map(r=>`<div class="r"><b>${r[0]}</b><span>${r[1]}</span><span>${r[2]}</span></div>`).join('');
+$('src').innerHTML=[['Ley 2646 de 2026, texto firmado (Presidencia)','https://dapre.presidencia.gov.co/normativa/normativa/LEY%20No.%202646%20DEL%2024%20DICIEMBRE%20DE%202026%201.pdf'],
+['Copia de la ley en PDF y resumen (Goyen Legal)','https://www.goyenlegal.com/ley-de-rescate'],['Qué cambia en la nómina (Bitákora)','https://bitakora.co/ley-de-rescate-economico-nomina/'],
+['Resumen de la reforma (Brigard Urrutia)','https://www.bu.com.co/sites/default/files/2026-12/Newsflash_Reforma_tributaria_Ley_Rescate_Fiscal_vfinal.pdf'],['Resumen de la reforma (Gerencie)','https://www.gerencie.com/reforma-tributaria-2026.html'],
+['Pensiones y salud del pensionado (Actualícese)','https://actualicese.com/1215872-2/'],['Salud de los pensionados (Gerencie)','https://www.gerencie.com/aportes-a-salud-de-los-pensionados.html'],['Aportes de contratistas (Actualícese)','https://actualicese.com/retencion-seguridad-social-contratistas-reforma-tributaria/'],['Pensión voluntaria, AFC, donaciones y 4 por mil (El Centavo)','https://elcentavo.co/articulo/renta-2026-que-hacer-antes-del-31-de-diciembre-para-pagar-menos/48150/'],['Intereses del Icetex (Gerencie)','https://www.gerencie.com/guia-renta/conceptos/deduccion-de-intereses-pagados-por-creditos-al-icetex'],
+['Resolución 000045 de 2026, UVT de 2027 (DIAN, copia de Ámbito Jurídico)','https://www.ambitojuridico.com/sites/default/files/2026-12/RES-0045-26.pdf'],['Salario mínimo 2027 (El Colombiano)','https://www.elcolombiano.com/negocios/gobierno-oficializa-decreto-aumento-salario-minimo-auxilio-transporte-JG45250854']].map(x=>`<li><a href="${x[1]}">${x[0]}</a></li>`).join('');
+const load=x=>{if(x&&typeof x=='object')for(const k in EJ)if(typeof x[k]===typeof EJ[k]){S[k]=x[k];tocado=true}
+ if(x&&typeof x=='object'&&Object.keys(x).length&&!x.rol){S.rol=['honor','arriendo','otros','divid'].some(k=>S[k]>0)?'mixto':'empleado';S.t_empleado=S.t_mixto=true}
+ if(!ROL[S.rol])S.rol='empleado';if(!['auto','si','no'].includes(S.rmodo))S.rmodo='auto'};
+try{load(JSON.parse(localStorage.getItem('reforma-v1')))}catch(e){}
+fill();draw();
+const h=window.claude?.hot;h?.snapshot?.(()=>tocado?S:{});h?.ready?.(d=>{if(d&&Object.keys(d).length){load(d);fill();draw()}});
+}
+</script></body></html>
